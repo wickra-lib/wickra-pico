@@ -29,6 +29,8 @@ streaming indicator core that powers
 [wickra-screener](https://github.com/wickra-lib/wickra-screener) also runs
 `no_std` on a microcontroller — no OS, no allocator, no heap.
 
+**Site:** [pico.wickra.org](https://pico.wickra.org) — the firmware, the parts list and the wiring · **Core docs:** [docs.wickra.org](https://docs.wickra.org) — the indicator catalogue the products share.
+
 <!-- DEMO GIF: LED blinks on the EMA(9)/EMA(21) cross (added in P-PICO-9). -->
 
 Wickra Pico is a hardware showcase, not a library. An embedded replay feed
