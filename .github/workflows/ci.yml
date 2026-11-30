@@ -9,6 +9,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
 
 permissions:
@@ -32,6 +33,7 @@ env:
 
 jobs:
   fmt:
+    if: ${{ !github.event.pull_request.draft }}
     name: rustfmt
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -45,6 +47,7 @@ jobs:
       - run: cargo fmt --all --check
 
   clippy:
+    if: ${{ !github.event.pull_request.draft }}
     name: clippy
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -59,6 +62,7 @@ jobs:
       - run: cargo clippy -p wickra-pico-signal -p wickra-pico-host --all-targets --all-features -- -D warnings
 
   test:
+    if: ${{ !github.event.pull_request.draft }}
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -75,6 +79,7 @@ jobs:
       - run: cargo test -p wickra-pico-signal -p wickra-pico-host --all-features
 
   no-std-build:
+    if: ${{ !github.event.pull_request.draft }}
     name: no_std build (thumbv6m)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -91,6 +96,7 @@ jobs:
       - run: cargo build -p wickra-pico-signal --no-default-features --target thumbv6m-none-eabi
 
   host-golden:
+    if: ${{ !github.event.pull_request.draft }}
     name: host-golden
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -105,6 +111,7 @@ jobs:
       - run: cargo run -p wickra-pico-host -- check
 
   msrv:
+    if: ${{ !github.event.pull_request.draft }}
     name: msrv (1.86)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -119,6 +126,7 @@ jobs:
       - run: cargo check -p wickra-pico-signal -p wickra-pico-host --all-features
 
   deny:
+    if: ${{ !github.event.pull_request.draft }}
     name: cargo-deny
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -135,6 +143,7 @@ jobs:
   # and two engines fed the same stream agree. cargo-fuzz needs nightly and
   # its own detached workspace (fuzz/).
   fuzz-smoke:
+    if: ${{ !github.event.pull_request.draft }}
     name: Fuzz (smoke)
     runs-on: ubuntu-latest
     timeout-minutes: 45 # backstop against a wedged job, not a budget
@@ -160,6 +169,7 @@ jobs:
         working-directory: fuzz
 
   coverage:
+    if: ${{ !github.event.pull_request.draft }}
     name: Coverage
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -199,6 +209,7 @@ jobs:
   # database, OSV reads every ecosystem's, and the two disagree on advisories
   # often enough that the family runs both.
   osv:
+    if: ${{ !github.event.pull_request.draft }}
     name: osv-scanner
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -220,6 +231,7 @@ jobs:
             ./
 
   repo-checks:
+    if: ${{ !github.event.pull_request.draft }}
     name: Repository checks
     runs-on: ubuntu-latest
     timeout-minutes: 15 # backstop against a wedged job, not a budget
@@ -240,6 +252,7 @@ jobs:
   # A job-level continue-on-error would not do: the check run still concludes
   # `failure`, the commit shows red and a release gate reading check runs stops.
   links:
+    if: ${{ !github.event.pull_request.draft }}
     name: External links (non-blocking)
     runs-on: ubuntu-latest
     timeout-minutes: 10 # backstop against a wedged job, not a budget
@@ -285,6 +298,15 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
+      # A draft runs no job (each carries !github.event.pull_request.draft),
+      # and a skipped required check counts as passed: auto-merge would merge a
+      # draft the moment it is marked ready, before its CI ran. So the gate
+      # fails on a draft and only the real run can turn it green.
+      - name: A draft pull request is never green
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::draft pull request: no job ran; mark it ready for review to run CI"
+          exit 1
       - name: Every required job passed
         env:
           RESULTS: ${{ toJSON(needs) }}
