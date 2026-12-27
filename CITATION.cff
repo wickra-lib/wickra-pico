@@ -2,9 +2,10 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "wickra-pico"
 abstract: >-
-  An allocation-free, no_std streaming-indicator engine for bare-metal and HFT
-  hardware: fixed-latency, O(1) updates with no heap, cross-compiled to
-  Cortex-M targets and byte-for-byte identical to the std wickra-core.
+  Firmware that runs a Wickra indicator signal on a Raspberry Pi Pico: a replayed
+  price feed goes through an allocation-free EMA(9)/EMA(21) cross and switches the
+  board's LED. The signal sequence is pinned by a golden file that a host tool
+  recomputes from the same code.
 type: software
 version: "0.1.4"
 date-released: "2026-11-26"

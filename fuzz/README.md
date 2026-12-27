@@ -1,6 +1,8 @@
 # Fuzzing Wickra Pico
 
-[`cargo-fuzz`](https://rust-fuzz.github.io/book/cargo-fuzz.html) harnesses for the parsing and stateful entry points of Wickra Pico. Fuzzing requires a nightly Rust toolchain; CI runs every target for 30 seconds on the family's pinned `nightly-2026-07-01`.
+The firmware takes no input: its feed is compiled in. What is worth fuzzing is
+the one function that would see foreign prices if you replaced the feed with a
+sensor or a serial line, `SignalEngine::on_tick`.
 
 ## Setup
 
@@ -9,9 +11,8 @@ cargo install cargo-fuzz
 rustup toolchain install nightly-2026-07-01
 ```
 
-The date is the family's fuzz nightly, pinned in `ci.yml`: a rolling `nightly`
-regressed with a codegen ICE unrelated to this code, so every repository moves
-the date together, on purpose.
+[cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html) needs a nightly
+compiler; this date is the one `ci.yml` installs.
 
 ## Targets
 
@@ -22,16 +23,13 @@ the date together, on purpose.
 ## Run
 
 ```bash
-# From the repository root:
+# From the repository root, until it finds something or you stop it:
 cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu on_tick
-```
 
-Each run continues until a crash is found or it is interrupted. A short
-time-boxed smoke run is what CI does:
-
-```bash
+# What CI runs, 30 seconds:
 cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu on_tick -- -max_total_time=30
 ```
 
-The expectation for every target is that it never panics: malformed or
-adversarial input must surface as an `Err` or an in-band error, never a crash.
+A panic on the RP2040 stops the blinking for good, so there is no error to
+return here: for every stream of numbers `on_tick` answers with a signal or with
+`None`.

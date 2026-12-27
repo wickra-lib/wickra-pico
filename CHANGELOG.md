@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The READMEs say what this repository does.** The root README claimed a parity
+  test against `wickra-core` in this repository and a verified run on the chip;
+  the first lives in wickra-embed, the second is still on the roadmap.
+- **GitHub Actions updated (Dependabot #53):** CodSpeed v5.8.0, CodeQL v4.39.4,
+  create-github-app-token v3.4.0, osv-scanner v2.7.1, Scorecard v2.6.0,
+  action-gh-release v3.0.4, install-action v2.90.8, zizmor-action v0.9.2.
+
+### Security
+
+- **`Cargo.lock` takes `serde_json` 1.0.157, `serde` 1.0.230 and
+  `pin-project-lite` 0.2.19:** `cargo deny check` failed on the advisories of
+  `serde_json` 1.0.154 (RUSTSEC-2026-0649, -0650, -0659) and on the yanked
+  `serde` 1.0.229.
+
 ## [0.1.4] - 2026-11-26
 
 A maintenance release: it follows wickra-core 2.2.0, builds on Rust 1.100 and

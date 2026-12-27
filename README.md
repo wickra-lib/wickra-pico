@@ -9,7 +9,7 @@
 [![GitHub release](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-pico/release.svg)](https://github.com/wickra-lib/wickra-pico/releases/latest)
 [![License: MIT OR Apache-2.0](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-pico/license.svg)](#license)
 [![OpenSSF Scorecard](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-pico/scorecard.svg)](https://scorecard.dev/viewer/?uri=github.com/wickra-lib/wickra-pico)
-[![OpenSSF Best Practices](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-pico/best-practices.svg)](https://www.bestpractices.dev)
+[![OpenSSF Best Practices](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-pico/best-practices.svg)](https://www.bestpractices.dev/projects/18854)
 [![Build provenance](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-pico/provenance.svg)](https://github.com/wickra-lib/wickra-pico/attestations)
 [![Docs](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-pico/docs.svg)](https://pico.wickra.org)
 [![Firmware](https://github.com/wickra-lib/wickra-pico/actions/workflows/firmware.yml/badge.svg)](https://github.com/wickra-lib/wickra-pico/actions/workflows/firmware.yml)
@@ -19,24 +19,15 @@
 
 **Wickra's O(1) indicator core running bare-metal on a $5 Raspberry Pi Pico — the LED blinks on the EMA cross.**
 
-> **▶ Live demos:** the backtester compiled to WebAssembly, an equity curve building bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)**;
-> one StrategySpec side by side in Python, Rust, JS and Go — **[playground.wickra.org](https://playground.wickra.org)**;
-> all 515 indicators of the core over a real Binance feed — **[live.wickra.org](https://live.wickra.org)**. Zero backend, all of them.
-
-**Part of the [Wickra ecosystem](#ecosystem):** the same data-driven core and ten-language binding surface also power [wickra-exchange](https://github.com/wickra-lib/wickra-exchange), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-terminal](https://github.com/wickra-lib/wickra-terminal) and 20 more — see [the full list](https://github.com/wickra-lib).
-streaming indicator core that powers
-[wickra-backtest](https://github.com/wickra-lib/wickra-backtest) and
-[wickra-screener](https://github.com/wickra-lib/wickra-screener) also runs
-`no_std` on a microcontroller — no OS, no allocator, no heap.
+The whole firmware loop and the flashing steps are on **[pico.wickra.org](https://pico.wickra.org)**; what an EMA is and how it warms up is on [docs.wickra.org](https://docs.wickra.org/Indicators/Indicator-Ema). The indicator code is that of [wickra-embed](https://github.com/wickra-lib/wickra-embed): no operating system, no allocator, no heap.
 
 <!-- DEMO GIF: LED blinks on the EMA(9)/EMA(21) cross (added in P-PICO-9). -->
 
 Wickra Pico is a hardware showcase, not a library. An embedded replay feed
 streams tick-by-tick through the `no_std` Wickra signal kernel (an EMA(9)/EMA(21)
-cross); on a signal, a **GPIO LED toggles**. No other technical-analysis stack
-runs without an operating system. The on-device signal sequence is verified
-**byte-identical** to a `std` host reference — cross-target determinism, the same
-guarantee the rest of the ecosystem makes across languages.
+cross); on a signal, a **GPIO LED toggles**. The signal sequence is pinned
+**byte for byte** by a golden file that the host tool recomputes from the same
+engine and the same feed the firmware compiles in.
 
 The `no_std` indicator kernel comes from
 [`wickra-embed-core`](https://github.com/wickra-lib/wickra-embed) (allocation-free,
@@ -84,11 +75,11 @@ The full pipeline is in [docs/SIGNAL.md](docs/SIGNAL.md).
 
 ## Determinism & parity
 
-The signal sequence the RP2040 produces is **byte-identical** to the one the
-`std` host reference produces — cross-*target* determinism, the same kind of
-guarantee the rest of the ecosystem makes across languages. It holds because the
-engine is `f64` end to end, allocation-free, and has no platform-specific math in
-the signal path. `wickra-pico-host check` recomputes the sequence and asserts it
+The RP2040 has to produce the signal sequence of the `std` host reference, byte
+for byte — determinism across *targets*. It holds by construction: the engine is
+the same `f64` code on both, allocation-free, with no platform-specific math in
+the signal path. Capturing the sequence from the chip itself is still open
+([ROADMAP.md](ROADMAP.md)). `wickra-pico-host check` recomputes the sequence and asserts it
 matches the committed golden byte-for-byte; a drift guard pins the compiled-in
 feed to the formula. See [docs/DETERMINISM.md](docs/DETERMINISM.md).
 
@@ -148,14 +139,15 @@ target with its own linker script and `panic = "abort"` profile; see
 Run the suites with the commands in
 [Building everything from source](#building-everything-from-source).
 
-- **`wickra-pico-signal`** — unit and property tests over the EMA cross, and
-  the byte-parity tests against the std `wickra-core`: the same ticks through
-  the no_std kernel and the reference produce the same signals.
+- **`wickra-pico-signal`** — unit and property tests over the EMA cross: a flat
+  price never signals, golden and death crosses alternate, two engines on one
+  path agree. That the EMA equals `wickra-core`'s bit for bit is tested where it
+  is written, in wickra-embed.
 - **`wickra-pico-host`** — recomputes the signal sequence over the golden
   series and asserts it equals `golden/expected/ema_cross.txt` byte-for-byte,
   the host half of the cross-target guarantee.
 - **The firmware** — `firmware.yml` cross-compiles it for `thumbv6m-none-eabi`
-  on every push; the on-device run reproduces the same sequence.
+  on every push. No CI job runs it on a chip or a simulator yet.
 - **Bench** — `cargo bench -p wickra-pico-signal` times `on_tick` on the host;
   see [BENCHMARKS.md](BENCHMARKS.md).
 
@@ -169,42 +161,26 @@ Run the suites with the commands in
 
 ## Benchmarks
 
-The per-update cost of the signal kernel on the host and, once measured, in
-cycles on the RP2040 — see [BENCHMARKS.md](BENCHMARKS.md); reproduce with
+On the host (Ryzen 9 9950X) one `on_tick` takes about 6 ns, and replaying 4096
+ticks from a reset about 17 µs. The RP2040 column in cycles is not measured yet:
+its Cortex-M0+ computes `f64` in software. Method and table are in
+[BENCHMARKS.md](BENCHMARKS.md); reproduce the host row with
 `cargo bench -p wickra-pico-signal`.
 
 ## Ecosystem
 
-Part of the [Wickra](https://github.com/wickra-lib/wickra) family — each one a
-data-driven core with a CLI and the same ten-language binding surface:
+Two other Wickra repositories stand behind the blinking LED:
 
-- [**wickra**](https://github.com/wickra-lib/wickra) — main library (Rust core + Python / Node.js / WASM bindings + a C ABI for C / C++ / C# / Go / Java / R)
-- [**wickra-playground**](https://github.com/wickra-lib/wickra-playground) — a polyglot strategy playground: one StrategySpec live side by side in Python, Rust, JS and Go, entirely in the browser
-- [**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange) — unified market-data + execution across ten crypto exchanges
-- [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — event-driven backtester over the Wickra core
-- [**wickra-terminal**](https://github.com/wickra-lib/wickra-terminal) — the trading terminal: a TUI and a browser renderer over the stack
-- [**wickra-screener**](https://github.com/wickra-lib/wickra-screener) — parallel multi-symbol screening over 495 streaming indicators
-- [**wickra-xray**](https://github.com/wickra-lib/wickra-xray) — market-microstructure explorer: footprint, order-book heatmap, liquidation map, funding/OI divergence
-- [**wickra-copilot**](https://github.com/wickra-lib/wickra-copilot) — local market copilot grounded in real order-book, liquidation and funding microstructure
-- [**wickra-shazam**](https://github.com/wickra-lib/wickra-shazam) — match an asset's current microstructure fingerprint against its entire history
-- [**wickra-benchmark**](https://github.com/wickra-lib/wickra-benchmark) — reproducible, golden-verified benchmark suite — recompute any (strategy, dataset, report) in ten languages and confirm it byte-for-byte
-- [**wickra-strategy-ci**](https://github.com/wickra-lib/wickra-strategy-ci) — Jest for trading strategies: golden-pin the report, catch regressions in CI, property-test against fuzzed data
-- [**wickra-verify**](https://github.com/wickra-lib/wickra-verify) — confirm or refute a claimed backtest report against its strategy and data, in ten languages
-- [**wickra-proof**](https://github.com/wickra-lib/wickra-proof) — Proof-of-Backtest: deterministic (spec, data) → report + blake3 hash, recomputable byte-for-byte in ten languages
-- [**wickra-zk**](https://github.com/wickra-lib/wickra-zk) — prove a backtest zero-knowledge — on-chain-verifiable performance without revealing the data or the strategy
-- [**wickra-impact**](https://github.com/wickra-lib/wickra-impact) — the backtester that knows you would have moved the market: agent-based fills on the real historical L2 order book
-- [**wickra-darwin**](https://github.com/wickra-lib/wickra-darwin) — evolutionary strategy search at millions of backtests per second, mutating and crossing JSON specs across the 495-indicator space
-- [**wickra-gym**](https://github.com/wickra-lib/wickra-gym) — a Gymnasium-compatible, microstructure-aware backtest environment with O(1) steps for deterministic RL rollouts
-- [**wickra-feature-store**](https://github.com/wickra-lib/wickra-feature-store) — OHLCV and microstructure streams into ML-ready feature matrices over 495 O(1) streaming indicators
-- [**wickra-genome**](https://github.com/wickra-lib/wickra-genome) — a vector database of the whole market: every asset a 495-dim live vector, for similarity search, clustering and anomaly detection
-- [**wickra-timemachine**](https://github.com/wickra-lib/wickra-timemachine) — scrub the whole market like a video — every symbol, full order book, rewound to any moment via deterministic re-fold
-- [**wickra-synth**](https://github.com/wickra-lib/wickra-synth) — deterministic synthetic market microstructure: OHLCV, order book, trades and funding from a single seed
-- [**wickra-compile**](https://github.com/wickra-lib/wickra-compile) — compile a strategy spec into a standalone deployable: a WASM module, a self-contained binary, or a `no_std` artifact
-- [**wickra-embed**](https://github.com/wickra-lib/wickra-embed) — allocation-free, `no_std` streaming indicators for bare-metal and HFT, byte-for-byte identical to the core
-- [**wickra-pico**](https://github.com/wickra-lib/wickra-pico) — the O(1) indicator core running bare-metal on a $5 Raspberry Pi Pico — the LED blinks on the EMA cross
+- [**wickra-embed**](https://github.com/wickra-lib/wickra-embed) — `wickra-embed-core`,
+  the one indicator dependency of this repository, pinned to an exact release in
+  `Cargo.toml`. SMA, RSI, ATR and ROC are in the same crate, should the LED
+  follow something other than an EMA cross.
+- [**wickra**](https://github.com/wickra-lib/wickra) — the `std` original,
+  `wickra-core`, that wickra-embed is tested against. It needs an operating
+  system and does not run on the Pico.
 
-Docs at [docs.wickra.org](https://docs.wickra.org); the marketing site and
-in-browser demo at [wickra.org](https://wickra.org).
+The remaining Wickra products run on ordinary computers and in the browser; they
+are listed at [github.com/wickra-lib](https://github.com/wickra-lib).
 
 ## Contributing
 
