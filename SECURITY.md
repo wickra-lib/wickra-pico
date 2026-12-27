@@ -1,16 +1,15 @@
 # Security Policy
 
-`wickra-pico` is a computation library: it folds prices and candles through
-streaming indicators on bare metal. It holds no secret material, opens no network
-connection, and reads no filesystem in its core path. The attack surface is
-therefore narrow — principally the arithmetic on untrusted numeric input as it
-crosses the no-alloc C ABI. See [THREAT_MODEL.md](THREAT_MODEL.md) for the asset
-inventory and trust boundaries.
+`wickra-pico` is firmware and the signal code inside it: it runs a price feed that is
+compiled in through an EMA cross and switches an LED. It holds no secret, has no
+network and no filesystem, and takes no input from outside. The two things worth
+attacking are the firmware image on its way to your board and the signal code where
+somebody else builds on it. See [THREAT_MODEL.md](THREAT_MODEL.md).
 
 ## Supported versions
 
-Security fixes land on `main` and ship in the next release. `0.1.4` is the
-first published release; no earlier version exists to support.
+Security fixes land on `main` and ship in the next release. `0.1.4` is the current
+one, and the only one that is supported.
 
 | Version | Supported |
 |---------|-----------|
@@ -33,12 +32,21 @@ reporters who wish to be named once a fix ships.
 
 ## Scope
 
-In scope: memory-safety or panic-across-FFI flaws in the no-alloc C ABI and its
-handle protocol, and any input that makes the core panic (a panic on an MCU is a
-reset/halt) or produce a value that diverges from the `wickra-core` reference.
-Out of scope: incorrect indicator mathematics that is nonetheless deterministic
-and matches `wickra-core` (a shared functional question, not a vulnerability),
-and advisories in third-party crates already tracked and triaged.
+In scope: any price that makes the signal code panic (on a microcontroller a panic is
+a halt), a signal sequence that differs from the golden one, and a flaw in how the
+`.uf2` is built and published. Out of scope: the indicator arithmetic itself, which
+is [wickra-embed](https://github.com/wickra-lib/wickra-embed)'s, and advisories in
+third-party crates already tracked and triaged.
+
+## Checking the firmware before you flash it
+
+```bash
+gh attestation verify wickra-pico-rp2040.uf2 --repo wickra-lib/wickra-pico
+```
+
+[Releases and supply chain](https://docs.wickra.org/Releases-and-Supply-Chain) shows
+what a good answer looks like, how to check the signed tag, and how dependencies are
+chosen and audited.
 
 ## Vulnerability disclosure (VEX)
 

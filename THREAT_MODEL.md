@@ -6,74 +6,61 @@ lie, and what is deliberately out of scope. It complements [SECURITY.md](SECURIT
 
 ## What this is
 
-`wickra-pico` is an allocation-free, `#![no_std]` indicator engine that runs on
-bare metal. It reads numbers (prices, candles), folds them through streaming
-indicators, and returns a number per update. It has no operating system beneath
-it in its target deployment, no allocator, no network stack, no filesystem, and
-no secret material. That shape is the security story: there is very little to
-steal and very little to corrupt.
+Firmware for a Raspberry Pi Pico and the `no_std` signal code inside it. The board
+replays 128 prices that were compiled in, runs them through an EMA(9)/EMA(21) cross
+and switches its LED. There is no operating system, no allocator, no network, no
+filesystem and no secret. There is little to steal; what counts is that the board
+does what the source says.
 
 ## Assets
 
-1. **Availability of the computation.** On an MCU a panic is a reset or a halt.
-   The primary asset is *the core never panicking and never looping unbounded* on
-   any input. Bounded, O(1) updates are a security property here, not just a
-   performance one.
-2. **Correctness / byte-parity.** The computed value must equal the `wickra-core`
-   reference. A silent divergence that a downstream trading system trusts is the
-   second asset.
-3. **Memory safety across the C ABI.** The core is `#![forbid(unsafe_code)]`; the
-   C ABI is the single `unsafe` surface. No caller input may cause an
-   out-of-bounds access, a use of an invalid handle, or a panic unwinding into C.
+1. **The firmware image.** What is flashed has to be what this repository built.
+2. **Availability.** On a microcontroller a panic is a halt. The signal code must not
+   panic and must not loop without a bound, whatever price it is given.
+3. **The signal sequence.** It must be the golden one, on the host and on the device.
+   A silent difference is the second thing a bug could do to somebody who builds on
+   this code.
 
 ## Trust boundaries
 
 ```
-   untrusted numeric input (prices/candles from a feed)
+   release page ── wickra-pico-rp2040.uf2
                      │
-        ┌────────────▼────────────┐   ← BOUNDARY 1: C ABI (unsafe surface)
-        │   bindings/c            │      caller-supplied pointers & handles
+        ┌────────────▼────────────┐   ← BOUNDARY 1: the download
+        │   the board             │      check the attestation before flashing
         └────────────┬────────────┘
-                     │  validated, panic-free
-        ┌────────────▼────────────┐   ← BOUNDARY 2: no_std core (safe Rust)
-        │   wickra-pico-signal            │      forbid(unsafe_code), no alloc
+                     │  a feed compiled into the image
+        ┌────────────▼────────────┐   ← BOUNDARY 2: `SignalEngine::on_tick`
+        │   wickra-pico-signal    │      safe Rust, no allocator
         └─────────────────────────┘
 ```
 
-- **Boundary 1 — the C ABI.** Callers pass raw pointers and stack-allocated
-  handle storage. The FFI layer must reject null / misaligned pointers, treat
-  every handle defensively, and let no panic cross into C. This is the only place
-  `unsafe` lives and the main object of review.
-- **Boundary 2 — the core.** Everything inside is safe Rust with no allocator.
-  Its obligation is total: no panic, no unbounded loop, no NaN-propagation
-  surprise on any finite or non-finite `f64` input.
+- **Boundary 1 — the download.** The release workflow builds the `.uf2` and signs a
+  provenance attestation for it. Everything up to the check is untrusted.
+- **Boundary 2 — `on_tick`.** In the demo its input is the compiled-in feed and
+  therefore trusted. Whoever feeds it live prices makes them untrusted input, so the
+  function has to stand any `f64`: no panic, no unbounded loop.
 
 ## In scope
 
-- A memory-safety or panic-across-FFI flaw in the C ABI or its handle protocol.
-- Any input that makes the core panic, hang, or diverge from `wickra-core`.
-- A dependency (`heapless`, `libm`) advisory that affects the shipped code paths.
+- A price that makes the signal code panic or hang.
+- A signal sequence that differs from the golden one, on the host or on the device.
+- A way to get a changed image through the release workflow.
+- An advisory in a dependency that reaches the firmware or the signal code.
 
 ## Out of scope
 
-- Incorrect-but-deterministic indicator mathematics that matches `wickra-core`:
-  a shared functional question, fixed in both, not a vulnerability here.
-- Physical-access attacks on the target hardware (fault injection, glitching,
-  probing the bus) — outside what a software library can defend.
-- Misuse by the integrating firmware (feeding garbage prices, ignoring warmup):
-  the library returns `None`/`Result`, but cannot police the caller's trading
-  logic.
-- Supply-chain compromise of the Rust toolchain or crates.io itself — mitigated
-  by SHA-pinned CI actions, `cargo-deny`, and hash-checked dependencies, but not
-  uniquely a `wickra-pico` concern.
+- The indicator arithmetic: it is `wickra-embed-core`'s, and so are its reports.
+- Physical access to the board (fault injection, probing, reflashing it).
+- What a trading system does with a signal. This is a demo.
+- Compromise of the Rust toolchain or of crates.io itself.
 
 ## Mitigations in place
 
-- `#![forbid(unsafe_code)]` on the core; `unsafe` confined to the C ABI and
-  reviewed as the trust boundary.
-- No allocator, no `panic!`/`unwrap`/`expect` in the core path — a panic on an
-  MCU is a denial of service, so the code returns `Option`/`Result` instead.
-- Byte-parity tests against `wickra-core` and property tests guard correctness;
-  fuzzing exercises the update path on arbitrary input.
-- `cargo-deny` + `osv-scanner` (VEX in `osv-scanner.toml`) gate advisories and
-  licenses; CI actions are SHA-pinned; CodeQL scans the tree.
+- The workspace sets `unsafe_code = "forbid"`. Only the firmware crate allows it, for
+  the hardware access; it holds no signal logic.
+- The signal code takes no allocator and returns an `Option` instead of panicking.
+- The host tool recomputes the golden sequence in CI, a property test pins the cross
+  detection, and a fuzz target drives `on_tick` with arbitrary input.
+- `cargo-deny` and `osv-scanner` (VEX in `osv-scanner.toml`) gate advisories and
+  licences; CI actions are SHA-pinned; CodeQL scans the tree.
