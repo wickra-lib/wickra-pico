@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-27
+
+Corrected documentation and refreshed dependencies; the library code is unchanged.
+
 ### Changed
 
 - **The READMEs say what this repository does.** The root README claimed a parity
@@ -209,7 +213,8 @@ publishes the refreshed dependency tree and toolchain pins.
   `firmware/*` crates excluded, and the `no_std`-kernel decision (path A:
   depend on `wickra-embed-core` — see `ARCHITECTURE.md`).
 
-[Unreleased]: https://github.com/wickra-lib/wickra-pico/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/wickra-lib/wickra-pico/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/wickra-lib/wickra-pico/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/wickra-lib/wickra-pico/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/wickra-lib/wickra-pico/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/wickra-lib/wickra-pico/compare/v0.1.1...v0.1.2

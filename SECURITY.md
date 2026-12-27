@@ -8,12 +8,12 @@ somebody else builds on it. See [THREAT_MODEL.md](THREAT_MODEL.md).
 
 ## Supported versions
 
-Security fixes land on `main` and ship in the next release. `0.1.4` is the current
+Security fixes land on `main` and ship in the next release. `0.1.5` is the current
 one, and the only one that is supported.
 
 | Version | Supported |
 |---------|-----------|
-| 0.1.4 (latest) | ✅ |
+| 0.1.5 (latest) | ✅ |
 
 ## Reporting a vulnerability
 

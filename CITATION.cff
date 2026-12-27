@@ -7,8 +7,8 @@ abstract: >-
   board's LED. The signal sequence is pinned by a golden file that a host tool
   recomputes from the same code.
 type: software
-version: "0.1.4"
-date-released: "2026-11-26"
+version: "0.1.5"
+date-released: "2026-12-27"
 authors:
   - alias: kingchenc
     website: "https://wickra.org"
