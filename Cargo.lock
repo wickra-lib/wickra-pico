@@ -332,7 +332,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
 name = "embedded-data"
-version = "0.1.4"
+version = "0.1.5"
 
 [[package]]
 name = "errno"
@@ -987,16 +987,16 @@ dependencies = [
 
 [[package]]
 name = "wickra-embed-core"
-version = "0.1.4"
+version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5c3259ea9caa2ab9bffda3f1366f6e4ad00a57ac44b24e4d9da6f1a0f7b4e4fd"
+checksum = "bdd475b68d462fc483148b43093c3ab3afb1231c8c25ea8ae508fe0f9cc11e5b"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "wickra-pico-host"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "clap",
  "embedded-data",
@@ -1006,7 +1006,7 @@ dependencies = [
 
 [[package]]
 name = "wickra-pico-signal"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "codspeed-criterion-compat",
  "proptest",
