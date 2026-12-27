@@ -1,22 +1,21 @@
 # Documentation
 
-The reference documentation for Wickra Pico lives at
-**[pico.wickra.org](https://pico.wickra.org)** — the demo, the wiring, the
-flashing steps and the determinism argument.
+Five pages on one LED, each tied to code or hardware in this repository:
 
-What stays here, beside the code, is the material that only makes sense next to
-the implementation and has to change in the same commit as it:
+| Page | Read it for |
+|------|-------------|
+| [SIGNAL.md](SIGNAL.md) | How a tick becomes a golden or a death cross in `SignalEngine::on_tick` |
+| [DETERMINISM.md](DETERMINISM.md) | Why host and RP2040 produce the same bits, and the checks that enforce it |
+| [FLASHING.md](FLASHING.md) | From a release `.uf2` or your own build to a running board |
+| [WIRING.md](WIRING.md) | The on-board LED (GPIO25), and an external one if you want it |
+| [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md) | The shot list for filming the demo |
 
-- [`DETERMINISM.md`](DETERMINISM.md)
-- [`FLASHING.md`](FLASHING.md)
-- [`SIGNAL.md`](SIGNAL.md)
-- [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md)
-- [`WIRING.md`](WIRING.md)
+`SIGNAL.md` and `DETERMINISM.md` describe what `golden/expected/ema_cross.txt`
+pins, so an engine change updates them in the same pull request.
 
 ## Editing the docs
 
-The documentation site is a separate git repository at
-`https://github.com/wickra-lib/wickra-pico-site`. Open a pull request there to
-propose changes; the site is built with VitePress and deploys to
-`pico.wickra.org`. The files in this directory change in the same commit as
-the code they describe.
+[pico.wickra.org](https://pico.wickra.org) is built from
+[wickra-pico-site](https://github.com/wickra-lib/wickra-pico-site), a VitePress
+repository of its own. Its home page, about page and benchmark page are changed
+there, the five pages above here.

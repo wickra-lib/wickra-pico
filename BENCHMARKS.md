@@ -41,9 +41,9 @@ ticks`) takes ~17 µs, i.e. ~4 ns per tick including the warmup.
 
 Each EMA update is a single multiply-add on the running value, so the cost is flat
 regardless of the period; the cross is just the two updates plus a comparison. The
-Cortex-M0+ has no hardware divide and no FPU, so the on-device figure reflects the
-soft-float path the firmware links — which is exactly why the kernel is written to
-stay on integer/`f32` operations with a bounded per-tick cost.
+Cortex-M0+ has no hardware divide and no FPU, so the on-device figure will reflect
+the soft-float `f64` path the firmware links: slower than the host by far, and
+still bounded per tick.
 
 ## Reproducing
 
