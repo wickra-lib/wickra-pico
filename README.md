@@ -173,8 +173,8 @@ Two other Wickra repositories stand behind the blinking LED:
 
 - [**wickra-embed**](https://github.com/wickra-lib/wickra-embed) — `wickra-embed-core`,
   the one indicator dependency of this repository, pinned to an exact release in
-  `Cargo.toml`. Want RSI or Bollinger Bands on the chip instead of a cross? They
-  are in the same crate.
+  `Cargo.toml`. SMA, RSI, ATR and ROC are in the same crate, should the LED
+  follow something other than an EMA cross.
 - [**wickra**](https://github.com/wickra-lib/wickra) — the `std` original,
   `wickra-core`, that wickra-embed is tested against. It needs an operating
   system and does not run on the Pico.
