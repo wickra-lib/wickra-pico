@@ -987,9 +987,9 @@ dependencies = [
 
 [[package]]
 name = "wickra-embed-core"
-version = "0.1.4"
+version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5c3259ea9caa2ab9bffda3f1366f6e4ad00a57ac44b24e4d9da6f1a0f7b4e4fd"
+checksum = "bdd475b68d462fc483148b43093c3ab3afb1231c8c25ea8ae508fe0f9cc11e5b"
 dependencies = [
  "libm",
 ]

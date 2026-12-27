@@ -13,6 +13,10 @@ Corrected documentation and refreshed dependencies; the library code is unchange
 
 ### Changed
 
+- **The family pins follow the owners' releases.** `wickra-embed-core` =0.1.4 ->
+  =0.1.5 -- the exact pins this repository keeps on its siblings move to the
+  versions those repositories release in the same train, and every tracked
+  lockfile follows.
 - **The READMEs say what this repository does.** The root README claimed a parity
   test against `wickra-core` in this repository and a verified run on the chip;
   the first lives in wickra-embed, the second is still on the roadmap.
