@@ -1,60 +1,46 @@
 version: 2
+
+# One pull request a month for the whole repository: every entry below joins the group `all`. The schedule and the
+# commit message are the group's -- GitHub refuses a commit-message or a limit in an entry of a group -- and what an
+# entry leaves out is said there by its `ignore`. An entry with a limit of 0 stays outside: security updates alone.
+multi-ecosystem-groups:
+  all:
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: "Etc/UTC"
+    commit-message:
+      prefix: "deps(all)"
+
 updates:
   # Host workspace (root) — pico-signal, pico-host, embedded-data.
   - package-ecosystem: cargo
     directory: "/"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    groups:
-      cargo:
-        patterns:
-          - "*"
 
   # Firmware crate: Raspberry Pi Pico (RP2040, thumbv6m) — own manifest.
   - package-ecosystem: cargo
     directory: "/firmware/rp-pico"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    groups:
-      firmware-rp-pico:
-        patterns:
-          - "*"
 
   # The fuzz crate is a detached workspace (cargo-fuzz builds it on its own with
   # sanitizer flags), so the root cargo entry above does not reach it.
   - package-ecosystem: cargo
     directory: "/fuzz"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(fuzz)"
-    groups:
-      fuzz:
-        patterns:
-          - "*"
 
   - package-ecosystem: github-actions
     directory: "/"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    groups:
-      actions:
-        patterns:
-          - "*"
